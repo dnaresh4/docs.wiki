@@ -74,7 +74,9 @@ font-weight:bold;
 width:350px;
 margin:20px 250px 0 35px;
 float:left;
+background-color:white;
 }
+
 input{
 width:100%;
 height:35px;
@@ -100,6 +102,17 @@ border-radius:3px;
 padding:5px;
 resize:none;
 }
+#contactdiv1{
+opacity:0.92;
+position: absolute;
+top: 0px;
+left: 0px;
+height: 15%;
+width: 25%;
+
+display: none;
+}
+
 #contactdiv{
 opacity:0.92;
 position: absolute;
@@ -107,11 +120,19 @@ top: 0px;
 left: 0px;
 height: 100%;
 width: 100%;
-background: #000;
+
 display: none;
 }
 
 #login,#contact{
+width:350px;
+margin:0px;
+background-color:white;
+font-family: 'Fauna One', serif;
+position: relative;
+border: 5px solid rgb(90, 158, 181);
+}
+#contact1{
 width:350px;
 margin:0px;
 background-color:white;
@@ -124,6 +145,12 @@ float: right;
 margin-top: -35px;
 margin-right: -37px;
 }
+#contact1{
+left: 50%;
+top: 50%;
+margin-left:-210px;
+margin-top:-255px;
+}
 #contact{
 left: 50%;
 top: 50%;
@@ -135,6 +162,111 @@ left: 50%;
 top: 50%;
 margin-left:-210px;
 margin-top:-158px;
+}
+
+.overlay {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(0, 0, 0, 0.7);
+  transition: opacity 500ms;
+  visibility: hidden;
+  opacity: 0;
+}
+
+.overlay:target {
+  visibility: visible;
+  opacity: 1;
+}
+
+.popup {
+  margin: 70px auto;
+  padding: 5% 2%;
+  background: #fff;
+  border-radius: 40px;
+  border: 10px solid #ccc;
+  width: 50%;
+  border: 3px solid rgba(55, 174, 204, 0.9);
+  position: relative;
+  transition: all 5s ease-in-out;
+}
+
+.popup h2 {
+  margin-top: 0;
+  color: #666;
+  font-size: 40px;
+  text-align: center;
+  font-family: Tahoma, Arial, sans-serif;
+  padding-bottom: 10px;
+  margin: 0;
+}
+
+.popup h1 {
+  margin-top: 0;
+  color: #333;
+  font-size: 40px;
+  text-align: center;
+  font-family: Tahoma, Arial, sans-serif;
+}
+
+.form .close {
+  position: absolute;
+  top: 0px;
+  right: 2%;
+  transition: all 200ms;
+  font-size: 80px;
+  font-weight: bold;
+  text-decoration: none;
+  border-radius: 50px;
+  color: #333;
+}
+
+.form .close:before {
+  content: "×";
+}
+
+.form .close:hover {
+  color: orange;
+}
+.myDIV {
+    width: 100%;
+    padding: 50px 0;
+    text-align: center;
+    background-color: lightblue;
+    margin-top:20px;
+}
+
+#close {
+    float:right;
+    display:inline-block;
+    padding:2px 5px;
+    background:#ccc;
+}
+
+#close:hover {
+        float:right;
+        display:inline-block;
+        padding:2px 5px;
+        background:#ccc;
+    color:#fff;
+    }
+	input.invalid, textarea.invalid{
+	border: 2px solid red;
+}
+
+input.valid, textarea.valid{
+	border: 2px solid green;
+}
+.error{
+	display: none;
+	margin-left: 10px;
+}		
+
+.error_show{
+	color: red;
+	margin-left: 10px;
 }
     </style>
 
@@ -219,6 +351,7 @@ function addAllColumnHeaders(myList, selector) {
 <script>
 function testing()
 {
+alert("test");
 $("#contactdiv").css("display", "block");
 
 var tb1=document.getElementById("excelDataTable");
@@ -247,33 +380,100 @@ $(this).parent().parent().hide();
 	document.getElementById("message").value=null;
 	}
 	
-	function popupscreen()
+	
+	function doAjaxPost() {  
+	
+    if(doAjaxPost1())
 	{
-	// Contact form popup send-button click event.
-$("#send").click(function() {
+      var form=$('#superuserID');
+      alert("1"+form);
+
+    $.ajax({  
+     type : "POST",   
+     url : "AddUser.html",   
+     data:form.serialize(),
+	 
+	 
+     success : function(response) {  
+     if(response=="Success")
+	 {
+	 display();
+	 }
+     },  
+     error : function(e) {  
+      alert('Error: ' + e);   
+     }  
+    });  
+   }  
+   }
+   function display()
+{
+$("#contactdiv").css("display", "none");
+$("#contactdiv1").css("display", "block");
 
 
-var message = $("#message").val();
-if (message == ""){
-alert("Please Fill All Fields");
-}else{
-if (validateEmail(email)) {
-$("#").css("display", "none");
-}else {
-alert('Invalid Email Address');
-}
-function validateEmail(email) {
-var filter = /^[\w\-\.\+]+\@[a-zA-Z0-9\.\-]+\.[a-zA-z0-9]{2,4}$/;
-if (filter.test(email)) {
-return true;
-}else {
-return false;
-}
-}
-}
+$("#contact1 #cancel").click(function() {
+$(this).parent().parent().hide();
 });
-	}
-	</script>
+}
+$(document).ready(function() {
+    $('#closeButton').on('click', function(e) { 
+        $('#previewBox').remove(); 
+    });
+});
+
+function doAjaxPost1(){
+ 
+var message = $("textarea#message").val();
+var re = /^[a-zA-Z0-9_]*$/;
+var messagereg=re.test(message);
+
+   if($.trim($('#message').val()) == ''){
+      $("span#message_error1").show();
+}
+else if(!messagereg)
+{
+alert(messagereg);
+$("span#message_error").show();
+$("input#message").focus();
+}
+else
+{
+
+$("span#message_error").hide();
+$("span#message_error1").hide();
+return true;
+}
+
+/*$('#message').keyup(function(event) {
+	var input=$(this);
+	
+
+	var re = /^[a-zA-Z0-9_]*$/;
+	var message=re.test(input.val());
+	alert(message);
+	
+	console.log(message);
+	if(message){input.removeClass("invalid").addClass("valid");}
+	else{input.removeClass("valid").addClass("invalid");}	
+
+}*/
+}
+function validate()
+{
+
+var message = $("textarea#message").val();
+
+
+if($.trim($('#message').val()) == ''){
+      $("span#message_error1").show();
+}else{
+$("span#message_error1").hide();
+return true;
+}
+doAjaxPost1();
+}
+</script>
   </head>
 <body onLoad="buildHtmlTable('#excelDataTable')">
 
@@ -281,34 +481,51 @@ return false;
  
 
   </table>
-  <a id="onclick" >Popup</a>
+  
+
+  
+<div id="contactdiv1" class="form">
+ <button id="closeButton">Close</button>
+<h3>Thanking you email will be sent to admin</h3>
+</div>
+
+  
   <div id="contactdiv">
-<form class="form" action="#" id="contact">
-<img src="images/button_cancel.png" class="img" id="cancel"/>
+<form class="form"  id="superuserID" autocomplete="off">
+<@spring.bind "user" />
+
 <h3>Contact Form</h3>
 <hr/><br/>
+
 <label>FName: <span>*</span></label>
 <br/>
-<input type="text" id="fname" placeholder="fname"/><br/>
+<@spring.bind "user.fname" />
+<input type="text" id="fname" name="fname" placeholder="fname"/><br/>
 <br/>
 <label>LName: <span>*</span></label>
 <br/>
-<input type="text" id="lname" placeholder="lname"/><br/>
+<@spring.bind "user.lname" />
+<input type="text" id="lname" name="lname" placeholder="lname"/><br/>
 <br/>
 <label>Email: <span>*</span></label>
 <br/>
-<input type="text" id="email" placeholder="Email"/><br/>
+<@spring.bind "user.email" />
+<input type="text" id="email" name="email" placeholder="Email"/><br/>
 <br/>
 
 <label>Message:</label>
 <br/>
-<textarea id="message" placeholder="Message......."></textarea><br/>
+<@spring.bind "user.message" />
+<textarea id="message" name="message" required="true" placeholder="Message......."  onkeyup="doAjaxPost1();"></textarea><br/>
 <br/>
-<input type="button" id="send" value="Send" onclick="popupscreen();"/>
+<span class="error" id="message_error">Please Enter only alphanumeric values !</span>	
+<span class="error" id="message_error1">Please enter the message it is not empty</span>	
+<input type="button" id="send" value="Send" onclick="doAjaxPost();" />
 <input type="button" id="cancel" value="Cancel"/>
 <br/>
 </form>
+
 </div>
-</div>
+
 </body>
 </html>
